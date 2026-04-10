@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles/global-application-styles.css">
+    <script async src="scripts/ensure-admin-access.js"></script>
+    <script defer src="scripts/admin-flow-router.js"></script>
+        <script defer src="scripts/load-pet-header.js"></script>
+
+    <title>Meet and Greet - Bark Twain</title>
+    <style>
+
+        body{
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 300px;
+        }
+            
+        .set-details-container {
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+            width: min(654px, 100%);
+            max-width: 654px;
+            min-height: 627px; 
+            margin: 18px auto 40px; 
+            padding: 22px; 
+            box-sizing: border-box;
+            border: 1px solid rgba(0, 0, 0, 0.354);
+            border-radius: 50px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .set-details-container::before {
+            content: "";
+            position: absolute;
+            inset: 0; /* fill the container */
+            background: rgba(68, 78, 39, 0.5); /* original container color */
+            mix-blend-mode: overlay; /* blend with page background */
+            z-index: 0;
+            pointer-events: none;
+            border-radius: inherit;
+        }
+
+            .set-title {
+                width: min(283px, 100%);
+                height: min(34px, auto);
+                margin: 0 auto; 
+                font-family: 'Slackey', sans-serif;
+                font-size: 24px;
+                color: #6b4423;
+                text-align: center;
+                line-height: 34px;
+            }
+
+            .input-with-help {
+                display: flex;
+                flex-direction: column;
+                flex: 1 1 auto;
+                gap: 6px;
+            }
+
+            .help-text {
+                font-size: 12px;
+                color: #3d2f1f;
+                opacity: 0.75;
+                margin-left: 6px;
+            }
+
+            .set-details-grid {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+                padding: 6px 4px;
+                align-items: flex-start; 
+                width: 100%;
+                box-sizing: border-box;
+                flex: 1 1 auto;
+                margin-top: 10px;
+            }
+
+            .detail-row {
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            
+            .detail-row--top { align-items: flex-start; }
+
+            .detail-row label {
+                font-family: "Slackey";
+            }
+
+            
+            .detail-input {
+                width: min(449px, 100%);
+                max-width: 449px;
+                
+                height: 57px;
+                max-height: 57px;
+                padding: 10px 12px;
+                border-radius: 27px;
+                border: 1px solid rgba(61,47,31,0.32);
+                background: rgba(255,255,255,0);
+                font-family: inherit;
+                font-size: 16px;
+                color: #3d2f1f;
+                box-sizing: border-box;
+                flex: 1 1 auto;
+            }
+
+            .detail-label {
+                width: min(133px, 100%);
+                max-width: 133px;
+                height: min(34px, auto);
+                font-size: 24px;
+                font-family: 'Splackey';
+                color: #3d2f1f;
+                text-align: left;
+                box-sizing: border-box;
+                flex: 0 0 auto;
+            }
+
+            .detail-textarea {
+                width: min(449px, 100%);
+                max-width: 449px;
+                
+                height: min(198px, 60vh);
+                max-height: 449px;
+                min-height: 120px;
+                padding: 12px;
+                border-radius: 27px;
+                border: 1px solid rgba(61,47,31,0.32);
+                background: rgba(255,255,255,0);
+                font-family: inherit;
+                font-size: 15px;
+                color: #3d2f1f;
+                box-sizing: border-box;
+                resize: vertical;
+            }
+
+            .set-actions {
+                display: flex;
+                justify-content: flex-end;
+                width: 100%;
+                box-sizing: border-box;
+                padding-top: 0px;
+                margin-top: 6px; 
+                margin-bottom: 20px;
+            }
+
+            .btn {
+                font-family: inherit;
+                font-size: 24px;
+                padding: 12px 20px;
+                border-radius: 28px;
+                border: 1px solid rgba(61,47,31,0.32);
+                background: #bd919100;
+                color: #3d2f1f;
+                cursor: pointer;
+                transition: background 160ms ease, transform 120ms ease, border-color 120ms ease;
+            }
+
+            .btn-primary {
+                background: #867b5b5c;
+                color: #4a3728;
+                width: min(268px, 100%);
+                max-width: 268px;
+                height: min(61px, auto);
+                max-height: 61px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .btn:hover { transform: translateY(-2px); }
+            .btn-primary:hover {background: rgba(160, 150, 120, 0.3);
+ }
+
+            
+            @media (max-width: 700px) {
+                .detail-row { flex-direction: column; align-items: stretch; }
+                .detail-label { max-width: 100%; width: 100%; }
+                .detail-input, .detail-textarea { max-width: 100%; width: 100%; }
+                .set-details-container { padding: 16px; min-height: auto; }
+                .btn-primary { width: 100%; max-width: none; }
+                .detail-textarea { height: min(360px, 45vh); max-height: 45vh; }
+            }
+
+    </style>
+    <link rel="stylesheet" href="styles/global-footer-nav.css">
+    <script defer src="scripts/global.js" ></script>
+    <script defer src="scripts/meet-and-greet-schedule.js"></script>
+</head>
+<body>
+
+    <!-- NAV BAR -->
+    <div class="nav">
+        <!-- Burger menu button for mobile -->
+        <div class="burgerMenuCon" >
+            <div class="burgerMenuBtn" >
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
+        </div>
+
+        <div class="navLogo">
+            <img src="images/homeImages/Jurassic Bark.webp" alt="">
+        </div>
+        <div class="mainNav">
+            <p><a href="index.html">Home</a></p>
+            <p> <a href="aboutUs.html">About Us</a></p>
+            <p> <a href="ourAnimals.html">Our Animals</a></p>
+            <p><a href="contact.html">Contact Us</a></p>
+            <p><a href="faqs.html">FAQs</a></p>
+        </div>
+        <div class="navControls">
+            <!-- Search SVG -->
+            <svg class="searchIcon" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18.3333 31.6667C25.6971 31.6667 31.6667 25.6971 31.6667 18.3333C31.6667 10.9695 25.6971 5 18.3333 5C10.9695 5 5 10.9695 5 18.3333C5 25.6971 10.9695 31.6667 18.3333 31.6667Z" stroke="#223125" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M35 35L27.75 27.75" stroke="#223125" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+
+            <!-- User Svg -->
+            <a href="user-profile.html">
+                <svg class="userIcon" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M33.3337 35V31.6667C33.3337 29.8986 32.6313 28.2029 31.381 26.9526C30.1308 25.7024 28.4351 25 26.667 25H13.3337C11.5655 25 9.86986 25.7024 8.61961 26.9526C7.36937 28.2029 6.66699 29.8986 6.66699 31.6667V35" stroke="#223125" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M19.9997 18.3333C23.6816 18.3333 26.6663 15.3486 26.6663 11.6667C26.6663 7.98477 23.6816 5 19.9997 5C16.3178 5 13.333 7.98477 13.333 11.6667C13.333 15.3486 16.3178 18.3333 19.9997 18.3333Z" stroke="#223125" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+
+        </div>
+    </div>
+
+    <div class="navMobileSlide">
+        <div class="navItem">
+            <a href="index.html"><p>HOME</p></a>
+        </div>
+        
+        <div class="navItem">
+            <a href="aboutUs.html"><p>ABOUT US</p></a>
+        </div>
+
+        <div class="navItem">
+            <a href="ourAnimals.html"><p>OUR ANIMALS</p></a>
+        </div>
+
+        <div class="navItem">
+            <a href="contact.html"><p>CONTACT US</p></a>
+        </div>
+
+        <div class="navItem">
+            <a href="faqs.html"><p>FAQs</p></a>
+        </div>
+
+    </div>
+
+    <div class="container">
+        <!-- Space for header, pet info, and progress tracker -->
+        
+        <div class="header-section">
+            <div class="pet-header">
+                <div class="pet-image">
+                </div>
+                <div class="pet-info">
+
+                </div>
+            </div>
+            <div class="progress-column">
+                <div class="progress-tracker">
+
+                    <div class="progress-item active ">
+                        <div class="progress-step">
+                            <div class="progress-circle"></div>
+                        </div>
+
+                        <img src="svgs/application_placed.svg" class="progress-icon" alt="Application Placed">
+
+                        <div class="progress-meta">
+                            <div class="progress-label">Application Placed</div>
+                            <div class="progress-date">October 20, 2025</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-connector">
+                        <svg width="100%" height="2" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"
+                            focusable="false">
+                            <line x1="0" x2="100" y1="1" y2="1" stroke="#3d2f1f" stroke-width="1" stroke-linecap="round" />
+                        </svg>
+                    </div>
+
+
+                    <div class="progress-item active current">
+                        <div class="progress-step">
+                            <div class="progress-circle"></div>
+                        </div>
+
+                        <img src="svgs/meet_and_greet.svg" class="progress-icon" alt="Meet and Greet">
+
+                        <div class="progress-meta">
+                            <div class="progress-label">Meet and Greet</div>
+                            <div class="progress-date"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-connector">
+                        <svg width="100%" height="2" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"
+                            focusable="false">
+                            <line x1="0" x2="100" y1="1" y2="1" stroke="#3d2f1f" stroke-width="1" stroke-linecap="round" />
+                        </svg>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-step">
+                            <div class="progress-circle"></div>
+                        </div>
+
+                        <img src="svgs/ready_for_adoption.svg" class="progress-icon" alt="Decision Made">
+
+                        <div class="progress-meta">
+                            <div class="progress-label">Ready for Adoption</div>
+                            <div class="progress-date"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-connector">
+                        <svg width="100%" height="2" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"
+                            focusable="false">
+                            <line x1="0" x2="100" y1="1" y2="1" stroke="#3d2f1f" stroke-width="1" stroke-linecap="round" />
+                        </svg>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-step">
+                            <div class="progress-circle"></div>
+                        </div>
+
+                        <img src="svgs/adopted.svg" class="progress-icon" alt="Adoption Finalized">
+
+                        <div class="progress-meta">
+                            <div class="progress-label">Adopted</div>
+                            <div class="progress-date"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="set-details-container">
+            <div class="set-title">Set Meet and Greet</div>
+
+            <div class="set-details-grid">
+                <div class="detail-row">
+                    <label class="detail-label" for="meet-date">Date:</label>
+                    <div class="input-with-help">
+                        <input type="date" class="detail-input" id="meet-date" placeholder="YYYY-MM-DD" aria-label="Date" inputmode="numeric">
+                        <div class="help-text">Use YYYY-MM-DD</div>
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <label class="detail-label" for="meet-time">Time:</label>
+                    <div class="input-with-help">
+                        <input type="time" class="detail-input" id="meet-time" placeholder="HH:MM" aria-label="Time" inputmode="numeric">
+                        <div class="help-text">Use HH:MM (24-hour)</div>
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <label class="detail-label" for="meet-location">Location:</label>
+                    <input type="text" class="detail-input" id="meet-location" placeholder="Location" aria-label="Location">
+                </div>
+
+                <div class="detail-row detail-row--top">
+                    <label class="detail-label" for="meet-message">Message:</label>
+                    <textarea class="detail-textarea" id="meet-message" placeholder="Message" aria-label="Message"></textarea>
+                </div>
+            </div>
+
+                <button type="button" class="btn btn-primary">Send Schedule</button>
+        </div>
+
+        <!-- Space for footer -->
+    </div>
+
+        </div>
+
+        <div style="position:fixed; bottom:20px; right:20px; display:flex; gap:2px; align-items:center; z-index:9999;">
+        <a href="admin-review.html" aria-label="Page 1" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; text-decoration:none; color:#fff; background:#6e6e6e; font-weight:600; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,0.12);">1</a>
+        <a href="meet-and-greet-schedule.html" aria-label="Page 2" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; text-decoration:none; color:#fff; background:#6e6e6e; font-weight:600; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,0.12);">2</a>
+        <a href="meet-and-greet-evaluation.html" aria-label="Page 3" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; text-decoration:none; color:#fff; background:#6e6e6e; font-weight:600; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,0.12);">3</a>
+        <a href="admin-ready-for-adoption.html" aria-label="Page 4" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; text-decoration:none; color:#fff; background:#6e6e6e; font-weight:600; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,0.12);">4</a>
+        <a href="admin-ready-for-adoption-confirmation.html" aria-label="Page 5" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; text-decoration:none; color:#fff; background:#6e6e6e; font-weight:600; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,0.12);">5</a>
+
+    </div>
+    <div style="position:fixed; bottom:40px; right:20px; display:flex; gap:2px; align-items:center; z-index:9999;">
+        <a href="user-application-page.html" aria-label="Page 1" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; text-decoration:none; color:#fff; background:#6e6e6e; font-weight:600; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,0.12);">1</a>
+        <a href="meet-greet-page.html" aria-label="Page 2" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; text-decoration:none; color:#fff; background:#6e6e6e; font-weight:600; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,0.12);">2</a>
+        <a href="payment-page.html" aria-label="Page 3" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; text-decoration:none; color:#fff; background:#6e6e6e; font-weight:600; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,0.12);">3</a>
+        <a href="user-adopted.html" aria-label="Page 4" style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; text-decoration:none; color:#fff; background:#6e6e6e; font-weight:600; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,0.12);">4</a>
+    </div>
+    
+    <!-- FOOTER -->
+     <div class="HomeFooter">
+        <div class="footerBg" ></div>
+        <div class="foot1" >
+            <div class="footerLogoIcons" >
+                <img class="footLogo" src="images/homeImages/Jurassic Bark.svg" alt="">
+                <div class="smallIconsCon">
+                    <img class="smallIcons" src="images/homeImages/facebook.svg" alt="">
+                    <img class="smallIcons" src="images/homeImages/instagram.svg" alt="">
+                    <img class="smallIcons" src="images/homeImages/tiktok.svg" alt="">            </div>
+                </div>
+            <div class="foot1Text" >
+                © 2025 Jurassic Bark. All Rights Reserved.
+                <br>
+                Registered Nonstock, Nonprofit Organization — SEC Registration No. CN2025-XXXXXX
+                <br>   
+                Accredited under the Animal Welfare Act of 1998 (Republic Act No. 8485, as amended by RA 10631).
+            </div>
+
+        </div>
+
+
+
+        <!-- bottom foot1 text for mobile -->
+        <div class="bottomFoot1Text" >
+            © 2025 Jurassic Bark. All Rights Reserved.
+            <br>
+            Registered Nonstock, Nonprofit Organization — SEC Registration No. CN2025-XXXXXX
+            <br>   
+            Accredited under the Animal Welfare Act of 1998 (Republic Act No. 8485, as amended by RA 10631).
+        </div>
+            
+        <div class="foot2" >
+            Home
+            <br>
+            About Us
+            <br>
+            Our Animals
+            <br>
+            Contact Us
+            <br>
+            FAQs
+        </div>
+        <div class="foot3" >
+            Privacy Policy
+            <br>
+            Terms of Service
+            <br>
+            Adoption Policy
+            <br>
+            Licensing or nonprofit 
+            <br>
+            registration info
+        </div>
+        <div class="foot4" >
+            Tarlac State University - San Isidro Campus, 
+            <br>
+            Brgy. San Isidro, Tarlac City, 2300 Tarlac
+            <br>
+            +63 912 345 6789
+            <br>
+            jurassicbark@gmail.com
+            <br>
+            MON to SAT, 10 AM - 6 PM
+            <br>
+            No Noon Time Break
+        </div>
+     </div>
+
+</body>
+</html>
